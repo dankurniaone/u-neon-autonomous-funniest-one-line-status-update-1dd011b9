@@ -19,15 +19,19 @@ def output_dir() -> Path:
     return Path("./output")
 
 
+def write_entry(target: Path) -> None:
+    """Create the output directory and write the entry line to it."""
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+
+
 def main() -> None:
-    target = output_dir()
     try:
-        target.mkdir(parents=True, exist_ok=True)
-        (target / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+        write_entry(output_dir())
     except OSError:
-        fallback = Path("./output")
-        fallback.mkdir(parents=True, exist_ok=True)
-        (fallback / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+        # The configured or system output path may be unavailable in a
+        # local checkout, so fall back to a directory beside the entry.
+        write_entry(Path("./output"))
 
 
 if __name__ == "__main__":
