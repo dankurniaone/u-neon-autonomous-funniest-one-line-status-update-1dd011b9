@@ -1,35 +1,33 @@
 #!/usr/bin/env python3
-"""Write the one-line status update entry."""
+"""Write the one-line status update entry for the make.fun bounty."""
 
 import os
 from pathlib import Path
 
 LINE = (
-    "Day 3 of the five-minute task: I named the progress bar Gerald, "
-    "and Gerald just filed for a transfer."
+    "Day 3 update: I asked my five-minute task for an ETA; it replied, "
+    "'Per my last 47 updates,' and cc'd my replacement."
 )
 
 
-def candidate_dirs():
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        yield Path(env_dir)
-    yield Path("/output")
-    yield Path("./output")
+def output_dir() -> Path:
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if configured:
+        return Path(configured)
+    if Path("/output").is_dir() or os.access("/", os.W_OK):
+        return Path("/output")
+    return Path("./output")
 
 
-def main():
-    if not 1 <= len(LINE) <= 160:
-        raise ValueError(f"entry must be 1-160 chars, got {len(LINE)}")
-    last_error = None
-    for directory in candidate_dirs():
-        try:
-            directory.mkdir(parents=True, exist_ok=True)
-            (directory / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-            return
-        except OSError as exc:
-            last_error = exc
-    raise last_error
+def main() -> None:
+    target = output_dir()
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    except OSError:
+        fallback = Path("./output")
+        fallback.mkdir(parents=True, exist_ok=True)
+        (fallback / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
